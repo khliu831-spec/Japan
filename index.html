@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2027 日本親子自由行</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e8;color:#263e34;font:16px/1.7 system-ui,sans-serif}header{min-height:65vh;display:grid;align-content:end;padding:36px 6%;background:#30483d;color:white;background-size:cover;background-position:center}h1{font-size:clamp(32px,7vw,64px);line-height:1.2;margin:12px 0}main{max-width:960px;margin:auto;padding:20px}nav{display:flex;gap:8px;overflow:auto;position:sticky;top:0;background:#f5f1e8;padding:12px 0;z-index:2}button{font:inherit;cursor:pointer;border:1px solid #9ba99c;background:white;color:#263e34;border-radius:12px;padding:10px;white-space:nowrap}button.active{background:#263e34;color:white}article,section.panel{background:#fffdf8;border:1px solid #ddd9ce;border-radius:18px;padding:20px;margin:18px 0}h2,h3{line-height:1.3}a{color:#365e4c}small{color:#66766b}.photos{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:10px}.photos figure{margin:0;flex:0 0 100%;scroll-snap-align:start;min-width:0}img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:#ddd}figcaption{font-size:12px}.track{height:35px;border-bottom:2px dashed #9ba99c;position:relative}.vehicle{position:absolute;animation:travel 4s ease-in-out infinite alternate}@keyframes travel{from{left:0}to{left:85%}}.enter{animation:appear .4s ease-out}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}footer{padding:20px} 
+</style><header id="hero"><small style="color:white">WINTER JOURNEY · 2027</small><h1>日本親子自由行</h1><p>1/29 — 2/9 · 12天11夜 · 2大2小</p><p>新宿 → 河口湖 → 輕井澤 → 東京</p></header><main><nav id="dates" aria-label="選擇日期"></nav><div id="day"></div><section class="panel"><h2>住宿總覽</h2><div id="stays"></div></section><section class="panel"><h2>費用與預約</h2><p>未確認的訂票日期不啟動倒數。</p><div id="costs"></div><div id="links"></div></section><section class="panel"><h2>待確認事項</h2><div id="pending"></div></section><footer>照片來源及授權標示於各照片下方。照片載入與手機實機測試尚待驗證。</footer></main><script>
+const L = {
+  highwaybus: { label: "高速巴士預約（富士急 highwaybus.com）", url: "https://www.highwaybus.com/" },
+  fujikyubus: { label: "富士急巴士官網", url: "https://www.fujikyubus.co.jp/" },
+  ekinet: { label: "JR 東日本 えきねっと（新幹線／富士回遊）", url: "https://www.eki-net.com/" },
+  jreast: { label: "JR 東日本官網", url: "https://www.jreast.co.jp/" },
+  fujikyurail: { label: "富士山麓電氣鐵道官網", url: "https://www.fujikyu-railway.jp/" },
+  fujisan: { label: "富士河口湖町觀光官方網站", url: "https://fujisan.ne.jp/" },
+};
+
+const BOOKING_LINKS = [
+  L.highwaybus,
+  L.ekinet,
+  L.fujikyurail,
+  { label: "富士急樂園官網", url: "https://www.fujiq.jp/" },
+  { label: "BEB5 輕井澤（星野集團官網）", url: "https://hoshinoresorts.com/ja/hotels/beb5karuizawa/" },
+  { label: "富士山全景纜車官網", url: "https://www.mtfujiropeway.jp/" },
+];
+
+const DAYS = [
+  {
+    n: 1, date: "2027-01-29", md: "1/29", wd: "五", city: "東京・新宿",
+    title: "抵達東京，入住新宿",
+    summary: "抵達後前往新宿辦理入住。哥吉拉頭像視抵達時間與孩子體力再決定。",
+    stay: { name: "新宿飯店（名稱待確認）", status: "待確認", note: "1/29–1/31 共兩晚" },
+    moves: [
+      { mode: "flight", from: "台灣", to: "東京", label: "去程航班", status: "待確認", note: "航空公司、航班號、抵達機場與時間皆待確認。" },
+      { mode: "train", from: "機場", to: "新宿", label: "機場 → 新宿", status: "待確認", note: "交通方式依抵達機場決定（成田／羽田），尚未確認。", mapTo: "新宿駅" },
+    ],
+    spots: [
+      { time: "視抵達時間", title: "新宿哥吉拉頭像", desc: "位於歌舞伎町新宿東寶大樓（Hotel Gracery 新宿）。抵達較晚或孩子疲累可改日或略過。", status: "備選", photos: ["godzilla-1"], missingPhoto: "此照片為哥吉拉大道與大樓外觀，未能取得清楚拍到頭像特寫且授權明確的照片。", map: "新宿東宝ビル ゴジラヘッド", links: [{ label: "Hotel Gracery 新宿官網", url: "https://gracery.com/shinjuku/" }] },
+    ],
+  },
+  {
+    n: 2, date: "2027-01-30", md: "1/30", wd: "六", city: "東京・新宿／原宿／澀谷",
+    title: "新宿御苑 → 原宿 → 澀谷",
+    summary: "以孩子喜愛的玩具與遊戲店為核心，庭園與竹下通視時間調整。",
+    stay: { name: "新宿飯店（名稱待確認）", status: "待確認" },
+    tradeoff: "時間不足時：優先保留 Nintendo TOKYO 與 Pokémon Center SHIBUYA（同在澀谷 PARCO），新宿御苑與竹下通列為可刪減的備選。",
+    moves: [
+      { mode: "train", from: "新宿", to: "原宿", label: "新宿 → 原宿", status: "建議", note: "城市電車移動，路線與時間以當日 Google Maps 為準。", mapFrom: "新宿御苑", mapTo: "原宿駅" },
+      { mode: "walk", from: "原宿", to: "澀谷", label: "原宿 → 澀谷", status: "建議", note: "可步行或搭一站電車，依孩子體力決定。", mapFrom: "原宿駅", mapTo: "渋谷PARCO" },
+    ],
+    spots: [
+      { time: "建議 上午", title: "新宿御苑", desc: "冬季庭園散步。開園時間、休園日與門票請以官網為準（待確認）。", status: "備選", photos: ["gyoen-1", "gyoen-2"], map: "新宿御苑", links: [{ label: "新宿御苑官網（環境省）", url: "https://www.env.go.jp/garden/shinjukugyoen/" }] },
+      { time: "建議 中午", title: "竹下通", desc: "原宿代表性街道，週六人潮多，請留意孩子動線。", status: "備選", photos: ["takeshita-1", "takeshita-2"], map: "竹下通り" },
+      { time: "建議 午後", title: "KIDDY LAND 原宿店", desc: "表參道上的角色玩具專賣店。營業時間待確認。", status: "建議", photos: ["kiddy-1"], map: "キデイランド原宿店", links: [{ label: "KIDDY LAND 原宿店官網", url: "https://www.kiddyland.co.jp/harajuku/" }] },
+      { time: "建議 午後", title: "Nintendo TOKYO", desc: "位於澀谷 PARCO。是否需事先預約入店與營業時間待確認。", status: "建議", photos: ["nintendo-1", "nintendo-2"], map: "Nintendo TOKYO", links: [{ label: "Nintendo 官方直營店資訊", url: "https://www.nintendo.com/jp/officialstore/" }] },
+      { time: "建議 午後", title: "Pokémon Center SHIBUYA", desc: "與 Nintendo TOKYO 同在澀谷 PARCO，可一起安排。營業時間待確認。", status: "建議", photos: ["pokemon-1", "pokemon-2"], map: "ポケモンセンターシブヤ", links: [{ label: "Pokémon Center 官方店舖資訊", url: "https://www.pokemon.co.jp/shop/" }] },
+      { time: "建議 傍晚", title: "澀谷十字路口", desc: "傍晚燈光亮起時最有氣氛，人多請牽好孩子。", status: "建議", photos: ["crossing-1", "crossing-2"], map: "渋谷スクランブル交差点" },
+    ],
+  },
+  {
+    n: 3, date: "2027-01-31", md: "1/31", wd: "日", city: "河口湖",
+    title: "新宿 → 河口湖，湖畔一日",
+    summary: "上午移動至河口湖，寄放行李後遊湖。冬季花火須待 2027 年官方公告。",
+    stay: { name: "河口湖飯店（名稱待確認）", status: "待確認", note: "1/31–2/2 共兩晚，一泊二食" },
+    moves: [
+      { mode: "bus", from: "バスタ新宿", to: "河口湖駅", label: "新宿 → 河口湖 高速巴士", status: "建議", note: "先前的優先方案。最終車次、時間、票價與訂票開放日皆待確認。", mapFrom: "バスタ新宿", mapTo: "河口湖駅", links: [L.highwaybus], photos: ["bus-1"], alt: "備選：JR 特急「富士回遊」（新宿 → 河口湖），最終車次待確認。" },
+      { mode: "train", from: "新宿", to: "河口湖", label: "備選：特急 富士回遊", status: "備選", note: "若巴士不便時的備選方案，車次與座位待確認。", mapFrom: "新宿駅", mapTo: "河口湖駅", links: [L.ekinet], photos: ["excursion-1", "excursion-2"] },
+    ],
+    spots: [
+      { time: "建議 午後", title: "河口湖 天上山纜車", desc: "天氣晴朗時可眺望富士山。營運時間、票價待確認，冬季強風可能停駛。", status: "建議", photos: ["ropeway-1", "ropeway-2"], map: "富士山パノラマロープウェイ", links: [{ label: "富士山全景纜車官網", url: "https://www.mtfujiropeway.jp/" }] },
+      { time: "建議 午後", title: "河口湖遊覽船", desc: "湖上遊覽。冬季班次與票價待確認。", status: "建議", photos: ["boat-1"], missingPhoto: "此照片年代較早，船型可能與現行遊覽船不同；未找到授權明確的現行船隻照片。", map: "河口湖遊覧船 天晴", links: [L.fujisan] },
+      { time: "建議 傍晚", title: "大石公園", desc: "湖北岸眺望富士山的公園。", status: "建議", photos: ["oishi-1", "oishi-2"], map: "大石公園 富士河口湖町" },
+      { time: "2027 公告待確認", title: "河口湖冬季花火", desc: "冬季花火活動是否舉辦、日期與時間須待 2027 年官方公告，目前不能視為行程確定。", status: "待確認", photos: [], missingPhoto: "缺圖：未取得授權明確的河口湖冬季花火實景照片。", links: [L.fujisan] },
+    ],
+  },
+  {
+    n: 4, date: "2027-02-01", md: "2/1", wd: "一", city: "河口湖・忍野・富士吉田",
+    title: "忍野八海、新倉山淺間公園、富士急樂園",
+    summary: "計程車搭配巴士移動，三處景點時間有限，請依天氣與體力取捨。",
+    stay: { name: "河口湖飯店（名稱待確認）", status: "待確認" },
+    tradeoff: "三處全排時間偏緊：若孩子想玩富士急樂園，建議只搭配忍野八海或新倉山其中一處。",
+    moves: [
+      { mode: "taxi", from: "河口湖", to: "忍野八海", label: "河口湖 → 忍野八海", status: "建議", note: "計程車或巴士，車資與班次待確認。", mapFrom: "河口湖駅", mapTo: "忍野八海" },
+      { mode: "bus", from: "忍野八海", to: "富士吉田", label: "忍野 → 新倉山／富士急", status: "建議", note: "巴士搭配計程車，路線與班次待確認。", mapFrom: "忍野八海", mapTo: "新倉山浅間公園", links: [L.fujikyubus] },
+    ],
+    spots: [
+      { time: "建議 上午", title: "忍野八海", desc: "富士山湧泉形成的池群。", status: "建議", photos: ["oshino-1", "oshino-2"], map: "忍野八海" },
+      { time: "建議 中午", title: "新倉山淺間公園（忠靈塔）", desc: "需爬約數百級階梯，帶小孩請預留時間（階梯數待核對）。", status: "建議", photos: ["chureito-2", "chureito-1"], map: "新倉山浅間公園" },
+      { time: "建議 午後", title: "富士急樂園", desc: "冬季營業時間、票價、身高限制與設施停駛資訊皆待確認。", status: "備選", photos: ["fujiq-1"], map: "富士急ハイランド", links: [{ label: "富士急樂園官網", url: "https://www.fujiq.jp/" }] },
+    ],
+  },
+  {
+    n: 5, date: "2027-02-02", md: "2/2", wd: "二", city: "河口湖 → 輕井澤",
+    title: "高速巴士 + 北陸新幹線 前往輕井澤",
+    summary: "攜帶兩件大行李長距離轉乘，車次與轉乘站皆待確認。",
+    stay: { name: "BEB5 輕井澤", status: "建議", note: "2/2–2/5 住宿規劃，預約狀態待確認" },
+    moves: [
+      { mode: "bus", from: "河口湖", to: "東京", label: "河口湖 → 東京 高速巴士", status: "待確認", note: "車次、下車站（東京站或其他）待確認。兩件大行李請確認巴士行李箱規定。", mapFrom: "河口湖駅", mapTo: "東京駅", links: [L.highwaybus], photos: ["bus-1"] },
+      { mode: "shinkansen", from: "東京", to: "輕井澤", label: "北陸新幹線 → 輕井澤", status: "待確認", note: "轉乘站與車次待確認。大型行李放置規定與是否需預約，請於 JR 官方核對。", mapFrom: "東京駅", mapTo: "軽井沢駅", links: [L.ekinet], photos: ["e7-1", "e7-2"] },
+    ],
+    spots: [],
+    free: "抵達輕井澤後入住休息，不安排景點。",
+  },
+  ...(["2027-02-03", "2027-02-04"]).map((date, i) => ({
+    n: 6 + i, date, md: `2/${3 + i}`, wd: i === 0 ? "三" : "四", city: "輕井澤",
+    title: "輕井澤 自由安排",
+    summary: "不安排景點，依家人步調自由活動。",
+    stay: { name: "BEB5 輕井澤", status: "建議" },
+    moves: [{ mode: "walk", from: "BEB5", to: "輕井澤站周邊", label: "城市內移動", status: "建議", note: "依當日需求以 Google Maps 規劃。", mapFrom: "BEB5軽井沢", mapTo: "軽井沢駅", photos: ["karuizawa-1"] }],
+    spots: [],
+    free: "自由安排區：可在住宿休息、散步或臨時決定。",
+  })),
+  {
+    n: 8, date: "2027-02-05", md: "2/5", wd: "五", city: "輕井澤 → 東京",
+    title: "北陸新幹線 前往上野",
+    summary: "回到東京，入住後半段住宿。",
+    stay: { name: "東京住宿（名稱待確認）", status: "待確認", note: "先前曾提及 OMO3 淺草，但未核實，不視為已訂" },
+    moves: [
+      { mode: "shinkansen", from: "輕井澤", to: "上野", label: "北陸新幹線 輕井澤 → 上野", status: "待確認", note: "車次與時間待確認。", mapFrom: "軽井沢駅", mapTo: "上野駅", links: [L.ekinet], photos: ["e7-1", "ueno-1"] },
+    ],
+    spots: [],
+    free: "抵達後自由安排。",
+  },
+  ...(["2027-02-06", "2027-02-07", "2027-02-08"]).map((date, i) => ({
+    n: 9 + i, date, md: `2/${6 + i}`, wd: ["六", "日", "一"][i] ?? "", city: "東京",
+    title: "東京 自由安排",
+    summary: "不安排景點，保留彈性。",
+    stay: { name: "東京住宿（名稱待確認）", status: "待確認" },
+    moves: [{ mode: "train", from: "住宿", to: "東京市區", label: "城市內移動", status: "建議", note: "依當日需求以 Google Maps 規劃。", mapTo: "上野駅" }],
+    spots: [],
+    free: "自由安排區。",
+  })),
+  {
+    n: 12, date: "2027-02-09", md: "2/9", wd: "二", city: "東京 → 台灣",
+    title: "返台",
+    summary: "退房後前往機場。",
+    stay: { name: "—", status: "待確認" },
+    moves: [
+      { mode: "train", from: "東京", to: "機場", label: "前往機場", status: "待確認", note: "依返程機場決定交通方式。" },
+      { mode: "flight", from: "東京", to: "台灣", label: "返台航班", status: "待確認", note: "航空公司、航班號與時間皆待確認。" },
+    ],
+    spots: [],
+  },
+];
+
+const STAYS = [
+  { range: "1/29–1/31（2晚）", city: "新宿", name: "新宿飯店（名稱待確認）", status: "待確認" },
+  { range: "1/31–2/2（2晚）", city: "河口湖", name: "河口湖飯店（名稱待確認）・一泊二食", status: "待確認" },
+  { range: "2/2–2/5（3晚）", city: "輕井澤", name: "BEB5 輕井澤", status: "建議" },
+  { range: "2/5–2/9（4晚）", city: "東京", name: "東京住宿（名稱待確認，OMO3 淺草未核實）", status: "待確認" },
+];
+
+const COSTS = [
+  { item: "河口湖兩晚 一泊二食", kind: "估算", amount: "¥100,000–160,000", note: "預算範圍，非實付金額。" },
+  { item: "往返機票", kind: "待確認", amount: "—", note: "航班未確認。" },
+  { item: "新宿兩晚住宿", kind: "待確認", amount: "—", note: "飯店未確認。" },
+  { item: "BEB5 輕井澤三晚", kind: "待確認", amount: "—", note: "房價依官網。" },
+  { item: "東京四晚住宿", kind: "待確認", amount: "—", note: "住宿未確認。" },
+  { item: "高速巴士（2 段）", kind: "待確認", amount: "—", note: "車次與票價待確認。" },
+  { item: "北陸新幹線（2 段）", kind: "待確認", amount: "—", note: "車次與票價待確認。" },
+  { item: "富士急樂園、纜車、遊覽船", kind: "待確認", amount: "—", note: "門票依官網。" },
+];
+
+const UNCONFIRMED = [
+  "去程與返台航班（航空公司、航班號、時間、機場）",
+  "新宿飯店名稱",
+  "河口湖飯店名稱（預算 ¥100,000–160,000 為估算）",
+  "東京後半住宿名稱（OMO3 淺草未核實）",
+  "1/31 新宿 → 河口湖 最終車次（高速巴士優先／富士回遊備選）",
+  "2/2 河口湖 → 東京 巴士車次與下車站、北陸新幹線車次與轉乘站",
+  "2/2 兩件大行李在巴士與新幹線的規定",
+  "2/5 輕井澤 → 上野 新幹線車次",
+  "河口湖冬季花火 2027 年是否舉辦與日期",
+  "各景點營業時間、休館日、票價",
+  "各交通與住宿的訂票開放日",
+];
+const credits={"godzilla-1":{"title":"Godzilla Street in Shinjuku, Tokyo, 2019 - 014.jpg","source":"https://commons.wikimedia.org/wiki/File:Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_014.jpg","author":"Another Believer","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1200},"gyoen-1":{"title":"Shinjuku Gyoen National Garden, Tokyo, 20240822 1447 5457.jpg","source":"https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden,_Tokyo,_20240822_1447_5457.jpg","author":"Jakub Hałun","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","w":1600,"h":1068},"gyoen-2":{"title":"Wooden footbridge in Shinjuku Gyoen National Garden, Tokyo, Japan, a sunny day with blue sky.jpg","source":"https://commons.wikimedia.org/wiki/File:Wooden_footbridge_in_Shinjuku_Gyoen_National_Garden,_Tokyo,_Japan,_a_sunny_day_with_blue_sky.jpg","author":"Basile Morin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"takeshita-1":{"title":"Takeshita Street entrance on Meiji Avenue side.jpg","source":"https://commons.wikimedia.org/wiki/File:Takeshita_Street_entrance_on_Meiji_Avenue_side.jpg","author":"Syced","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1200,"h":1600},"takeshita-2":{"title":"Takeshita Street.jpg","source":"https://commons.wikimedia.org/wiki/File:Takeshita_Street.jpg","author":"Syced","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1205,"h":1600},"kiddy-1":{"title":"Kiddy Land 001.jpg","source":"https://commons.wikimedia.org/wiki/File:Kiddy_Land_001.jpg","author":"Ocdp","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1200,"h":1600},"nintendo-1":{"title":"Nintendo Tokyo (PXL 20231220 022538554).jpg","source":"https://commons.wikimedia.org/wiki/File:Nintendo_Tokyo_(PXL_20231220_022538554).jpg","author":"IagoQnsi","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","w":1600,"h":1205},"nintendo-2":{"title":"Nintendo Tokyo (PXL 20231220 022539971).jpg","source":"https://commons.wikimedia.org/wiki/File:Nintendo_Tokyo_(PXL_20231220_022539971).jpg","author":"IagoQnsi","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","w":1600,"h":1205},"pokemon-1":{"title":"Pokémon Center Shibuya (52506444865).jpg","source":"https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_Center_Shibuya_(52506444865).jpg","author":"Dick Thomas Johnson from Tokyo, Japan","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","w":1600,"h":1067},"pokemon-2":{"title":"2024.01.22 Pokémon Center Shibuya 02.jpg","source":"https://commons.wikimedia.org/wiki/File:2024.01.22_Pok%C3%A9mon_Center_Shibuya_02.jpg","author":"人人生來平等","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1205},"crossing-1":{"title":"Tokyo Shibuya Scramble Crossing 2018-10-09.jpg","source":"https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg","author":"Benh LIEU SONG (Flickr)","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0","w":1600,"h":1067},"crossing-2":{"title":"Shibuya Crossing, Aerial.jpg","source":"https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Aerial.jpg","author":"David Kernan","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","w":1600,"h":900},"ropeway-1":{"title":"Kachi Kachi Ropeway (16217350765).jpg","source":"https://commons.wikimedia.org/wiki/File:Kachi_Kachi_Ropeway_(16217350765).jpg","author":"redlegsfan21","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0","w":1600,"h":1200},"ropeway-2":{"title":"Tenjosan Park Kachikachi-yama Ropeway 01.JPG","source":"https://commons.wikimedia.org/wiki/File:Tenjosan_Park_Kachikachi-yama_Ropeway_01.JPG","author":"Abasaa","license":"Public domain","licenseUrl":"","w":1600,"h":1200},"boat-1":{"title":"KawaguchikoBoat.jpg","source":"https://commons.wikimedia.org/wiki/File:KawaguchikoBoat.jpg","author":"未署名（見來源頁）","license":"Public domain","licenseUrl":"","w":1600,"h":1099},"oishi-1":{"title":"Kawaguchiko, Part III - Kawaguchiko6783.jpg","source":"https://commons.wikimedia.org/wiki/File:Kawaguchiko,_Part_III_-_Kawaguchiko6783.jpg","author":"lumoplank","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1600,"h":1067},"oishi-2":{"title":"Kawaguchiko, Part III - Kawaguchiko6776.jpg","source":"https://commons.wikimedia.org/wiki/File:Kawaguchiko,_Part_III_-_Kawaguchiko6776.jpg","author":"lumoplank","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1600,"h":1067},"oshino-1":{"title":"Oshino-Hakkai-Nakaike.jpg","source":"https://commons.wikimedia.org/wiki/File:Oshino-Hakkai-Nakaike.jpg","author":"MaedaAkihiko","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"oshino-2":{"title":"Oshino Hakkai - Oshino6874.jpg","source":"https://commons.wikimedia.org/wiki/File:Oshino_Hakkai_-_Oshino6874.jpg","author":"lumoplank","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1600,"h":1127},"chureito-1":{"title":"View towards Mount Fuji from Arakurayama Sengen Park in Fujiyoshida, Yamanashi, Japan, 2024 May - 2.jpg","source":"https://commons.wikimedia.org/wiki/File:View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida,_Yamanashi,_Japan,_2024_May_-_2.jpg","author":"Ximonic (Simo Räsänen)","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"chureito-2":{"title":"Chureito Pagoda and Mount Fuji 2023-03-07.jpg","source":"https://commons.wikimedia.org/wiki/File:Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg","author":"Stjepko Krehula","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","w":1600,"h":901},"fujiq-1":{"title":"View of Fuji-Q Highland from Ferris wheel.jpg","source":"https://commons.wikimedia.org/wiki/File:View_of_Fuji-Q_Highland_from_Ferris_wheel.jpg","author":"Nikm","license":"Public domain","licenseUrl":"","w":1600,"h":1200},"bus-1":{"title":"Chuo-Highway-Bus-Fujikyu-K2103.jpg","source":"https://commons.wikimedia.org/wiki/File:Chuo-Highway-Bus-Fujikyu-K2103.jpg","author":"Cassiopeia sweet","license":"Public domain","licenseUrl":"","w":1280,"h":960},"excursion-1":{"title":"JR East E353 Fuji Excursion at Kawaguchiko Station.jpg","source":"https://commons.wikimedia.org/wiki/File:JR_East_E353_Fuji_Excursion_at_Kawaguchiko_Station.jpg","author":"Suikotei","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1200},"excursion-2":{"title":"JRE Series-E353-S211 Fuji-kaiyu-15.jpg","source":"https://commons.wikimedia.org/wiki/File:JRE_Series-E353-S211_Fuji-kaiyu-15.jpg","author":"MaedaAkihiko","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","w":1600,"h":1067},"e7-1":{"title":"Series-E7-F19.jpg","source":"https://commons.wikimedia.org/wiki/File:Series-E7-F19.jpg","author":"MaedaAkihiko","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"e7-2":{"title":"Shinkansen E7 series passing through platforms of Ueda Station.jpg","source":"https://commons.wikimedia.org/wiki/File:Shinkansen_E7_series_passing_through_platforms_of_Ueda_Station.jpg","author":"雑用部","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"karuizawa-1":{"title":"Karuizawa sta04s3872.jpg","source":"https://commons.wikimedia.org/wiki/File:Karuizawa_sta04s3872.jpg","author":"663highland","license":"CC BY 2.5","licenseUrl":"https://creativecommons.org/licenses/by/2.5","w":1600,"h":1067},"ueno-1":{"title":"JRE-Ueno-STA.jpg","source":"https://commons.wikimedia.org/wiki/File:JRE-Ueno-STA.jpg","author":"MaedaAkihiko","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"shinjuku-1":{"title":"JRE Shinjuku-STA South.jpg","source":"https://commons.wikimedia.org/wiki/File:JRE_Shinjuku-STA_South.jpg","author":"MaedaAkihiko","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"kawaguchiko-1":{"title":"170505 Kawaguchiko Station Kawaguchiko Yamanashi pref Japan03s3.jpg","source":"https://commons.wikimedia.org/wiki/File:170505_Kawaguchiko_Station_Kawaguchiko_Yamanashi_pref_Japan03s3.jpg","author":"663highland","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","w":1600,"h":1067},"fuji-1":{"title":"01 Fujisan from Yamanakako 2004-2-7.jpg","source":"https://commons.wikimedia.org/wiki/File:01_Fujisan_from_Yamanakako_2004-2-7.jpg","author":"Alpsdake","license":"Public domain","licenseUrl":"","w":1600,"h":1078}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const photoUrl=c=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(c.title.replace(/ /g,'_'))+'?width=1200';
+const link=(u,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(t)+'</a>';
+const map=q=>q?link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'Google Maps 導航'):'';
+const links=a=>(a||[]).map(x=>link(x.url,x.label)).join(' · ');
+const photos=ids=>'<div class="photos">'+(ids||[]).map(id=>{const c=credits[id];return c?'<figure><img loading="lazy" src="'+esc(photoUrl(c))+'" alt="'+esc(c.title)+'" onerror="this.alt=\'照片暫時無法載入\'"><figcaption>'+link(c.source,c.author)+' · '+(c.licenseUrl?link(c.licenseUrl,c.license):esc(c.license))+' · 顯示裁切</figcaption></figure>':''}).join('')+'</div>';
+document.getElementById('hero').style.backgroundImage='linear-gradient(0deg,rgba(20,40,30,.85),transparent),url("'+photoUrl(credits['fuji-1'])+'")';
+document.getElementById('hero').insertAdjacentHTML('beforeend','<small style="color:white">封面：'+link(credits['fuji-1'].source,credits['fuji-1'].author)+' · Public domain</small>');
+function show(i){const d=DAYS[i];document.querySelectorAll('nav button').forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)});document.getElementById('day').innerHTML='<div class="enter"><small>DAY '+d.n+' · '+esc(d.city)+'</small><h2>'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p><article><h3>住宿</h3>'+esc(d.stay.name)+' · '+esc(d.stay.status)+'<p>'+esc(d.stay.note)+'</p></article>'+d.moves.map(m=>'<article><small>交通 · '+esc(m.status)+'</small><h3>'+esc(m.label)+'</h3><div>'+esc(m.from)+' → '+esc(m.to)+'</div><div class="track"><span class="vehicle">'+({bus:'🚌',train:'🚆',shinkansen:'🚄',taxi:'🚕',flight:'✈️',walk:'🚶'}[m.mode]||'🚆')+'</span></div><p>'+esc(m.note)+'</p>'+photos(m.photos)+map(m.mapTo)+' '+links(m.links)+'</article>').join('')+d.spots.map(s=>'<article><small>'+esc(s.time)+' · '+esc(s.status)+'</small><h3>'+esc(s.title)+'</h3>'+photos(s.photos)+'<p>'+esc(s.desc)+'</p><small>'+esc(s.missingPhoto)+'</small><p>'+map(s.map)+' '+links(s.links)+'</p></article>').join('')+'<p>'+esc(d.free)+'</p><p>'+esc(d.tradeoff)+'</p></div>'}
+DAYS.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.md+' '+d.wd;b.onclick=()=>show(i);document.getElementById('dates').append(b)});show(0);
+document.getElementById('stays').innerHTML=STAYS.map(s=>'<p>'+esc(s.range)+' · '+esc(s.name)+' · '+esc(s.status)+'</p>').join('');
+document.getElementById('costs').innerHTML=COSTS.map(c=>'<p>'+esc(c.item)+'：'+esc(c.amount)+'（'+esc(c.kind)+'）<br><small>'+esc(c.note)+'</small></p>').join('');
+document.getElementById('links').innerHTML=links(BOOKING_LINKS);document.getElementById('pending').innerHTML=UNCONFIRMED.map(x=>'<p>・'+esc(x)+'</p>').join('');
+</script></html>
